@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Josipa & Karlo — Pozivnica</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F6EFE6;
+    --accent:#333B23;
+    --muted:#6B6B6B;
+    --card:#FFFFFF;
+    --detail-bg:#333B23; /* maslinasto zelena za cijeli panela */
+    --detail-contrast:#FFFFFF;
+    --btn-border-color: rgba(0,0,0,0.12);
+    --btn-hover-border: rgba(0,0,0,0.22);
+    --btn-text-color: #2b2b2b;
+  }
+
+  html,body{height:100%;margin:0;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{background:var(--cream);color:#222;line-height:1.4}
+
+  .nav{position:fixed;right:24px;top:18px;z-index:20}
+  .nav a{margin-left:14px;color:#333;text-decoration:none;font-weight:500}
+
+  .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:64px 20px}
+  .names{font-family:'Great Vibes',cursive;font-size:88px;color:#2b2b2b;margin:0;letter-spacing:6px;line-height:1.08;max-width:900px;word-break:break-word;font-weight:400;-webkit-font-smoothing:antialiased;}
+  .subtitle{letter-spacing:4px;margin-top:12px;color:var(--muted);font-weight:600;font-size:16px;opacity: 0.8;}
+
+  .btn-wrap{display:inline-block;margin-top:34px}
+  .rsvp-btn{background:transparent;color:var(--btn-text-color);padding:14px 26px;border-radius:8px;border:2px solid var(--btn-border-color);cursor:pointer;font-weight:700;font-size:15px;transition: transform .18s cubic-bezier(.2,.9,.3,1), box-shadow .18s ease, border-color .12s ease;display:inline-block;box-shadow:none;}
+  .rsvp-btn:hover{transform: translateY(-3px) scale(1.03);border-color: var(--btn-hover-border);box-shadow: 0 10px 24px rgba(0,0,0,0.06);}
+  .rsvp-btn:focus{outline:3px solid rgba(0,0,0,0.06);outline-offset:3px;}
+
+  /* Detail panel - full screen with olive background */
+  .detail-panel{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--detail-bg);color:var(--detail-contrast);padding:48px 20px}
+  .detail-inner{width:100%;max-width:1300px;display:flex;gap:48px;align-items:center;justify-content:space-center}
+  /* Left: text block (Zadar + date) */
+  .detail-left{flex:1 1 60%;color:var(--detail-contrast);display:flex;flex-direction:column;align-items:center;gap:8px;padding-right: 20px;max-width: 760px;}
+  .detail-left .city{font-family:'Great Vibes',cursive;font-size:140px;opacity:0.;margin:0 0 6px;letter-spacing:15px;line-height: 1.02;text-align: center; width: 100%; max-width: 100%; word-break: break-word;}
+  .detail-left .date{font-family: 'Great Vibes',cursive;font-size:60px;opacity:0.7; text-align: center;}
+  /* Right: image block */
+  .detail-right{flex:0 0 320px;display:flex;align-items:center;justify-content:center}
+  .detail-right img{max-width:320px;width:100%;height:auto;display:block;object-fit:contain; /* važno: ne koristimo overflow:hidden */ }
+
+  /* Ensure the oval frame is not cropped: no overflow hidden on parent */
+  .detail-inner, .detail-right { overflow:visible; }
+
+ /* Fullscreen raspored u boji pozadine */
+#itinerary.detail-panel { background: var(--cream); min-height:100vh; padding-top:0; padding-bottom:0; }
+
+/* svaki red bez bijelog kartona, u boji pozadine */
+.it-row.full-bg {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:22px 18px;
+  border-radius:10px;
+  background: transparent; /* nema bijelog okvira */
+  color: var(--detail-contrast);
+  width:100%;
+  box-shadow: none;
+  position:relative;
+  overflow:visible;
+}
+
+/* veći i širi tekst */
+.it-text {
+  flex:1;
+  font-size:18px;           /* povećano */
+  line-height:1.5;
+  max-width:calc(100% - 120px);
+  color:var(--btn-text-color);
+}
+
+/* maslinasta zagrada s lijeve strane (pseudo-element) */
+.it-row.full-bg::before{
+  content: "[";
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:36px;           /* veličina zagrade */
+  color:#6B8B4A;            /* maslinasta */
+  font-weight:600;
+  opacity:0.95;
+}
+
+/* pomakni tekst malo desno da ne preklapa zagradu */
+.it-row.full-bg .it-text{ padding-left:36px; }
+
+/* akcijska zona (ikona) */
+.it-action{flex:0 0 64px; display:flex;align-items:center;justify-content:center}
+
+/* map-link: maslinasta pin već u SVG gradijentu; dodaj hover */
+.map-link{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:10px;text-decoration:none;transition:transform .14s ease, box-shadow .14s ease}
+.map-link svg{width:36px;height:36px;display:block}
+
+/* hover: suptilni lift i halo u maslinastoj nijansi */
+.map-link:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(75,95,55,0.12)}
+.map-link:focus{outline:3px solid rgba(107,139,74,0.12);outline-offset:3px}
+
+/* centriraj cijeli ekran tako da se ne vidi gornji panel */
+.detail-panel { display:flex; align-items:center; justify-content:center; }
+
+/* responsive: smanji font i prilagodi raspored */
+@media(max-width:880px){
+  .it-row.full-bg{flex-direction:column;align-items:flex-start;padding:18px}
+  .it-row.full-bg::before{left:8px;font-size:28px}
+  .it-row.full-bg .it-text{padding-left:32px;font-size:16px}
+  .it-action{align-self:flex-end;margin-top:8px}
+}
+
+  /* Responsive: stack vertically on small screens */
+  @media(max-width:880px){
+    .detail-inner{flex-direction:column;align-items:center;text-align:center;gap:20px}
+    .detail-left{align-items:center; padding-right: 0; flex: unset; max-width: unset;}
+    .detail-left .city{font-size:48px}
+    .detail-left .date{font-size:16px}
+    .detail-right{flex-basis:auto;max-width:420px}
+    .detail-right img{max-width:420px}
+  }
+
+  /* Other page sections */
+  .section{max-width:900px;margin:36px auto;padding:24px}
+  .card{background:var(--card);border-radius:10px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+  .itinerary{display:grid;grid-template-columns:1fr;gap:12px}
+  .it-item{padding:12px;border-left:4px solid var(--accent);background:#fff;border-radius:6px}
+  .footer{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+
+  /* Modal and form */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal{background:#fff;border-radius:10px;padding:20px;max-width:720px;width:94%;box-shadow:0 10px 30px rgba(0,0,0,0.25)}
+  .form-row{display:flex;gap:10px;flex-wrap:wrap}
+  .form-row input,.form-row select,textarea{padding:8px;border:1px solid #ddd;border-radius:6px;flex:1;min-width:160px}
+  .guest-list{margin-top:12px}
+  .guest-item{display:flex;gap:8px;margin-bottom:8px}
+  .small{font-size:13px;color:var(--muted)}
+  .btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+  .btn{padding:10px 14px;border-radius:6px;border:none;cursor:pointer}
+  .btn.secondary{background:#eee}
+  .btn.primary{background:var(--accent);color:#fff}
+
+
+  /* toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 16px;border-radius:8px;z-index:9999;opacity:1;transition:opacity .4s}
+</style>
+</head>
+<body>
+
+<header id="home" class="hero">
+  <h1 class="names">Josipa & Karlo</h1>
+  <div class="subtitle">POZIVAMO VAS NA NAŠE VJENČANJE</div>
+  <div class="btn-wrap">
+    <button class="rsvp-btn" id="openRsvp">POTVRDITE SVOJ DOLAZAK</button>
+  </div>
+</header>
+
+<!-- Full-screen detail panel with olive background -->
+<section id="details" class="detail-panel" aria-label="Detalji mjesta i datuma">
+  <div class="detail-inner">
+    <!-- Left: text rendered in HTML (ne u slici) -->
+    <div class="detail-left" aria-hidden="false">
+      <div class="city">Zadar</div>
+      <div class="date">06.06.2026</div>
+    </div>
+
+    <!-- Right: transparent image (oval frame preserved) -->
+    <div class="detail-right" aria-hidden="true">
+      <!-- Putanja: images/donatus.png ili images/donatus.svg -->
+      <img src="images/donatus.png" alt="Ilustracija crkve Donatus" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- ostatak stranice -->
+<!-- FULLSCREEN RASPORED - zamijeni postojeću sekciju -->
+<section id="itinerary" class="detail-panel" style="background:var(--cream);min-height:100vh;padding:64px 20px;">
+  <div class="detail-inner" style="max-width:1100px;flex-direction:column;align-items:stretch;justify-content:center;gap:28px;">
+    <div style="width:100%;text-align:center;margin-bottom:6px;">
+      <h2 style="color:var(--btn-text-color);font-family:Montserrat, sans-serif;font-weight:600;letter-spacing:2px;margin:0;font-size:26px;">RASPORED</h2>
+    </div>
+
+    <!-- ITEM 1 -->
+    <div class="it-row full-bg">
+      <div class="it-text">
+        <strong>OKUPLJANJE U 16:00</strong><br>
+        BUTLER GOURMET & COCKTAILS GARDEN<br>
+        Obala kralja Tomislava 1, Zadar
+      </div>
+      <div class="it-action">
+        <a class="map-link" href="https://maps.app.goo.gl/jxWhE7pwpzpEida3A" target="_blank" rel="noopener" aria-label="Otvori Butler Gourmet u Google Maps">
+          <!-- olive Google pin -->
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="oliveGrad1" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#6B8B4A"/>
+                <stop offset="1" stop-color="#4A6B3A"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="url(#oliveGrad1)"/>
+            <circle cx="12" cy="9" r="2.2" fill="#fff"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ITEM 2 -->
+    <div class="it-row full-bg">
+      <div class="it-text">
+        <strong>VJENČANJE U 19:00</strong><br>
+        CRKVA SVETOG ŠIME
+      </div>
+      <div class="it-action">
+        <a class="map-link" href="https://maps.app.goo.gl/2eadoufS5DyRjChF9" target="_blank" rel="noopener" aria-label="Otvori Crkvu Svetog Šime u Google Maps">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="oliveGrad2" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#6B8B4A"/>
+                <stop offset="1" stop-color="#4A6B3A"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="url(#oliveGrad2)"/>
+            <circle cx="12" cy="9" r="2.2" fill="#fff"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- ITEM 3 -->
+    <div class="it-row full-bg">
+      <div class="it-text">
+        <strong>SVADBENA VEČERA U 21:00</strong><br>
+        MIRABILIS
+      </div>
+      <div class="it-action">
+        <a class="map-link" href="https://maps.app.goo.gl/3gyWuWyLRELWp4oM9" target="_blank" rel="noopener" aria-label="Otvori Mirabilis u Google Maps">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="oliveGrad3" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#6B8B4A"/>
+                <stop offset="1" stop-color="#4A6B3A"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="url(#oliveGrad3)"/>
+            <circle cx="12" cy="9" r="2.2" fill="#fff"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<footer class="footer">
+  &copy; 2026 Josipa & Karlo
+
+<!-- RSVP Modal (zamijeni postojeći modal ovim) -->
+<div class="modal-backdrop" id="modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rsvpTitle">
+    <button class="modal-close" id="closeModal" aria-label="Zatvori RSVP">&times;</button>
+    <h3 id="rsvpTitle" class="modal-title">POTVRDITE DOLAZAK</h3>
+
+    <form id="rsvpForm" class="rsvp-form" novalidate>
+      <div class="rsvp-grid">
+        <label class="field">
+          <span class="label-text">Vaše ime i prezime</span>
+          <input type="text" id="guestName" name="guestName" placeholder="Ime i prezime" required>
+        </label>
+
+        <label class="field">
+          <span class="label-text">Dolazite li?</span>
+          <select id="attending" name="attending" required>
+            <option value="">Odaberite</option>
+            <option value="Yes">Da</option>
+            <option value="No">Ne</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="label-text">Broj pratnji</span>
+          <select id="plusCount" name="plusCount">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+
+        <div class="field fullwidth">
+          <span class="label-text">Napomena</span>
+          <textarea id="note" name="note" rows="3" placeholder="Npr. pitanja, posebne napomene za mladence"></textarea>
+        </div>
+      </div>
+
+      <div id="guestList" class="guest-list" aria-live="polite"></div>
+
+      <div class="modal-foot">
+        <div class="foot-note">Poruka će se poslati na e‑mail mladenaca</div>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="cancelBtn">Zatvori</button>
+          <button type="submit" class="btn primary" id="submitBtn">Pošalji</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+/* Modal core */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:120}
+.modal{background:var(--card);border-radius:12px;padding:22px;max-width:720px;width:94%;box-shadow:0 18px 40px rgba(0,0,0,0.28);position:relative;transform:translateY(0);transition:transform .18s ease}
+.modal-title{margin:0 0 12px 0;font-size:20px;letter-spacing:1px;color:var(--btn-text-color);font-weight:700}
+
+/* close button */
+.modal-close{position:absolute;right:12px;top:10px;background:transparent;border:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:6px;border-radius:6px;transition:background .12s}
+.modal-close:hover{background:rgba(0,0,0,0.04)}
+
+/* Form grid */
+.rsvp-form{display:flex;flex-direction:column;gap:12px}
+.rsvp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.fullwidth{grid-column:1/-1}
+.label-text{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:0.6px}
+
+/* Inputs */
+.rsvp-grid input[type="text"], .rsvp-grid select, .rsvp-grid textarea{
+  padding:10px 12px;border-radius:8px;border:1px solid #e6e6e6;background:#fff;font-size:15px;color:#222;box-shadow:none;transition:border-color .12s, box-shadow .12s;
+}
+.rsvp-grid input:focus, .rsvp-grid select:focus, .rsvp-grid textarea:focus{
+  outline:none;border-color:rgba(107,139,74,0.9);box-shadow:0 6px 18px rgba(107,139,74,0.08);
+}
+
+/* guest list items */
+.guest-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.guest-item{display:flex;gap:8px;align-items:center}
+.guest-item input{flex:1;padding:8px;border-radius:8px;border:1px solid #e6e6e6}
+
+/* footer row */
+.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.foot-note{font-size:13px;color:var(--muted)}
+
+/* buttons */
+.btn-row{display:flex;gap:10px}
+.btn{padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+.btn.secondary{background:transparent;border:1px solid #e6e6e6;color:#333}
+.btn.primary{background:linear-gradient(180deg,#6B8B4A,#4A6B3A);color:#fff;box-shadow:0 8px 20px rgba(74,107,58,0.18);transition:transform .12s ease}
+.btn.primary:hover{transform:translateY(-3px)}
+.btn.primary:active{transform:translateY(-1px)}
+.btn[disabled]{opacity:0.6;cursor:not-allowed;transform:none}
+
+/* responsive */
+@media(max-width:720px){
+  .rsvp-grid{grid-template-columns:1fr}
+  .modal{padding:18px}
+  .modal-title{font-size:18px}
+}
+</style>
+
+<script>
+/* ---------- POSTAVI OVDJE SVOJ FORMSPREE ENDPOINT ---------- */
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xzddbdwk'; // <-- zamijeni s tvojim endpointom
+/* --------------------------------------------------------- */
+
+const openBtn = document.getElementById('openRsvp') || document.querySelector('.rsvp-btn');
+const modal = document.getElementById('modal');
+const closeBtn = document.getElementById('closeModal');
+const cancelBtn = document.getElementById('cancelBtn');
+const plusCount = document.getElementById('plusCount');
+const guestList = document.getElementById('guestList');
+const form = document.getElementById('rsvpForm');
+const submitBtn = document.getElementById('submitBtn');
+
+// open/close handlers
+if(openBtn) openBtn.addEventListener('click', ()=> { modal.style.display='flex'; modal.setAttribute('aria-hidden','false'); document.getElementById('guestName').focus(); });
+closeBtn.addEventListener('click', closeModal);
+cancelBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', (e)=> { if(e.target===modal) closeModal(); });
+function closeModal(){ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); form.reset(); guestList.innerHTML=''; submitBtn.disabled=false; submitBtn.textContent='Pošalji'; }
+
+// dynamic guest inputs
+plusCount.addEventListener('change', buildGuestInputs);
+function buildGuestInputs(){
+  const n = parseInt(plusCount.value,10) || 0;
+  guestList.innerHTML = '';
+  for(let i=1;i<=n;i++){
+    const div = document.createElement('div');
+    div.className = 'guest-item';
+    const input = document.createElement('input');
+    input.name = 'guest'+i;
+    input.placeholder = 'Ime i prezime pratnje '+i;
+    input.required = true;
+    div.appendChild(input);
+    guestList.appendChild(div);
+  }
+}
+
+// toast helper
+function showToast(msg, success=true){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  t.style.background = success ? 'var(--accent)' : '#b33';
+  document.body.appendChild(t);
+  setTimeout(()=> t.style.opacity = '0', 2500);
+  setTimeout(()=> t.remove(), 3000);
+}
+
+// submit handler (Formspree)
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  // basic validation
+  if(!form.checkValidity()){
+    form.reportValidity();
+    return;
+  }
+
+  const data = new FormData(form);
+  const payload = {
+    guestName: data.get('guestName') || '',
+    attending: data.get('attending') || '',
+    plus: data.get('plusCount') || '0',
+    guests: [],
+    note: data.get('note') || ''
+  };
+  for(let i=1;i<=parseInt(payload.plus,10);i++){
+    payload.guests.push(data.get('guest'+i) || '');
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Šaljem...';
+
+  fetch(FORMSPREE_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      guestName: payload.guestName,
+      attending: payload.attending,
+      plus: payload.plus,
+      guests: payload.guests.join('; '),
+      note: payload.note
+    })
+  })
+  .then(async resp => {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Pošalji';
+    if(resp.ok){
+      closeModal();
+      showToast('Hvala! Potvrda je poslana.');
+    } else {
+      let errText = 'Došlo je do greške pri slanju.';
+      try { const j = await resp.json(); if(j && j.error) errText = j.error; } catch(e){}
+      showToast(errText, false);
+    }
+  })
+  .catch(()=> {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Pošalji';
+    showToast('Došlo je do greške pri slanju. Provjeri internet vezu.', false);
+  });
+});
+</script>
+</body>
+</html>
